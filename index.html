@@ -4,43 +4,70 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PhishShield Dashboard</title>
 <style>
-body{font-family:Arial;background:#0f172a;color:white;text-align:center;padding:30px}
-.box{background:#1e293b;padding:25px;border-radius:15px;max-width:500px;margin:auto}
-input{width:90%;padding:12px;border-radius:8px;border:none;font-size:16px}
+body{font-family:Arial;background:#0f172a;color:white;text-align:center;padding:25px}
+.box{background:#1e293b;padding:25px;border-radius:15px;max-width:520px;margin:auto}
+input,textarea{width:90%;padding:12px;border-radius:8px;border:none;font-size:16px;margin-top:10px}
 button{background:#22c55e;color:white;border:none;padding:12px 25px;border-radius:8px;font-size:16px;margin-top:15px;cursor:pointer}
 #result{margin-top:20px;font-size:20px;font-weight:bold}
+hr{margin:30px 0;border:1px solid #334155}
 </style>
 </head>
 <body>
 <div class="box">
 <h1>🛡️ PhishShield</h1>
-<p>Phishing URL Detector Dashboard</p>
+<p>Phishing Detector Dashboard</p>
+
+<h3>🔗 URL Checker</h3>
 <input id="url" placeholder="Paste URL here...">
-<br>
-<button onclick="check()">Check URL</button>
+<br><button onclick="checkURL()">Check URL</button>
+
+<hr>
+
+<h3>📧 Email Checker</h3>
+<input id="email" placeholder="Sender email, ex: support@sbi.com">
+<textarea id="msg" rows="4" placeholder="Email message paste chey..."></textarea>
+<br><button onclick="checkEmail()">Check Email</button>
+
 <div id="result"></div>
 <p id="reason"></p>
 </div>
+
 <script>
-function check(){
-let u=document.getElementById('url').value.toLowerCase();
-let score=0, reasons=[];
-if(!u){alert('URL paste chey');return;}
-if(!u.startsWith('https://')){score+=20;reasons.push('No HTTPS');}
-if(u.includes('@')){score+=30;reasons.push('@ symbol undi');}
-if(/\d+\.\d+\.\d+\.\d+/.test(u)){score+=30;reasons.push('IP address undi');}
-['login','verify','free','offer','prize','bank','password','otp','win'].forEach(w=>{
-if(u.includes(w)){score+=15;reasons.push(w+' word undi');}
-});
-['google','facebook','instagram','amazon','paytm','sbi'].forEach(b=>{
-if(u.includes(b) && !u.includes(b+'.com') && !u.includes(b+'.in')){score+=30;reasons.push(b+' fake name');}
-});
-if(u.length>75){score+=15;reasons.push('URL chala long undi');}
+function show(score,reasons){
 let r=document.getElementById('result');
 if(score>=50){r.innerHTML='🔴 HIGH RISK - Phishing!';r.style.color='red';}
 else if(score>=25){r.innerHTML='🟡 SUSPICIOUS';r.style.color='yellow';}
 else{r.innerHTML='🟢 SAFE';r.style.color='#22c55e';}
 document.getElementById('reason').innerHTML='Score: '+score+'/100<br>'+reasons.join(', ');
+}
+function checkURL(){
+let u=document.getElementById('url').value.toLowerCase();
+let score=0,reasons=[];
+if(!u){alert('URL paste chey');return;}
+if(!u.startsWith('https://')){score+=20;reasons.push('No HTTPS');}
+if(u.includes('@')){score+=30;reasons.push('@ symbol undi');}
+if(/\d+\.\d+\.\d+\.\d+/.test(u)){score+=30;reasons.push('IP address undi');}
+['login','verify','free','offer','prize','bank','password','otp','win'].forEach(w=>{
+if(u.includes(w)){score+=15;reasons.push(w+' word undi');}});
+['google','facebook','instagram','amazon','paytm','sbi'].forEach(b=>{
+if(u.includes(b)&&!u.includes(b+'.com')&&!u.includes(b+'.in')){score+=30;reasons.push(b+' fake name');}});
+if(u.length>75){score+=15;reasons.push('URL chala long undi');}
+show(score,reasons);
+}
+function checkEmail(){
+let e=document.getElementById('email').value.toLowerCase();
+let m=document.getElementById('msg').value.toLowerCase();
+let score=0,reasons=[];
+if(!e){alert('Email paste chey');return;}
+let domain=e.split('@')[1]||'';
+['google','facebook','instagram','amazon','paytm','sbi','hdfc','icici'].forEach(b=>{
+if(e.includes(b)&&domain!=b+'.com'&&domain!=b+'.in'&&domain!=b+'.co.in'){score+=35;reasons.push(b+' peru undi kani domain fake');}});
+if(['gmail.com','yahoo.com','outlook.com'].includes(domain)&&(m.includes('bank')||m.includes('otp')||m.includes('account'))){score+=30;reasons.push('Bank peru tho free email nunchi vachindi');}
+['urgent','verify now','otp','password','click here','account blocked','prize','free money','limited time'].forEach(w=>{
+if(m.includes(w)){score+=15;reasons.push('"'+w+'" ani bhayapeduthundi');}});
+if(/\d{4,}/.test(e)){score+=15;reasons.push('Email lo chala numbers unnayi');}
+if(domain.endsWith('.xyz')||domain.endsWith('.top')||domain.endsWith('.click')){score+=25;reasons.push('Suspicious domain');}
+show(score,reasons);
 }
 </script>
 </body>
